@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cvičení: Invertibilita • Inverzní funkce</title>
+<!-- KaTeX for math rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    
+    <!-- GeoGebra API -->
+    <script src="https://www.geogebra.org/apps/deployggb.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #e4e4e4;
+            line-height: 1.6;
+        }
+        
+        /* Navigation */
+        nav {
+            background: rgba(0,0,0,0.3);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 1.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        nav a {
+            color: #64ffda;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+        
+        nav a:hover, nav a.active {
+            background: rgba(100, 255, 218, 0.1);
+        }
+        
+        /* Header */
+        header {
+            text-align: center;
+            padding: 3rem 2rem;
+            background: linear-gradient(180deg, rgba(100,255,218,0.1) 0%, transparent 100%);
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            color: #64ffda;
+            margin-bottom: 0.5rem;
+        }
+        
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+        
+        .badge {
+            display: inline-block;
+            background: rgba(255,193,7,0.2);
+            color: #ffc107;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+        }
+        
+        /* Main content */
+        main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        section {
+            margin-bottom: 3rem;
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 2rem;
+            border: 1px solid rgba(100,255,218,0.2);
+        }
+        
+        section h2 {
+            color: #64ffda;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        section h2::before {
+            content: '';
+            width: 4px;
+            height: 1.5rem;
+            background: #64ffda;
+            border-radius: 2px;
+        }
+        
+        /* Theory boxes */
+        .theory-box {
+            background: rgba(100,255,218,0.05);
+            border-left: 4px solid #64ffda;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 0 10px 10px 0;
+        }
+        
+        .theory-box h3 {
+            color: #64ffda;
+            margin-bottom: 0.5rem;
+        }
+        
+        .definition {
+            background: rgba(255,193,7,0.1);
+            border-left: 4px solid #ffc107;
+        }
+        
+        .definition h3 {
+            color: #ffc107;
+        }
+        
+        /* Learning objectives */
+        .objectives {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        
+        .objective {
+            background: rgba(100,255,218,0.1);
+            padding: 1rem;
+            border-radius: 10px;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+        
+        .objective-icon {
+            background: #64ffda;
+            color: #1a1a2e;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        
+        /* ============================================ */
+        /* ANIMATION TABS */
+        /* ============================================ */
+        .animation-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .anim-tab {
+            background: rgba(100,255,218,0.1);
+            border: 2px solid transparent;
+            color: #64ffda;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .anim-tab:hover {
+            background: rgba(100,255,218,0.2);
+        }
+        
+        .anim-tab.active {
+            background: #64ffda;
+            color: #1a1a2e;
+            border-color: #64ffda;
+        }
+        
+        .anim-panel {
+            display: none;
+        }
+        
+        .anim-panel.active {
+            display: block;
+        }
+        
+        /* ============================================ */
+        /* INTERACTIVE ANIMATION STYLES */
+        /* ============================================ */
+        .animation-container {
+            background: #0f0f23;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 0 auto;
+            max-width: 750px;
+        }
+        
+        .animation-container canvas {
+            background: #0f0f23;
+            border-radius: 10px;
+            display: block;
+            margin: 0 auto;
+            max-width: 100%;
+        }
+        
+        .animation-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .animation-controls button {
+            background: #64ffda;
+            color: #1a1a2e;
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .animation-controls button:hover {
+            background: #4ad4b5;
+            transform: scale(1.05);
+        }
+        
+        .animation-controls button:disabled {
+            background: #444;
+            color: #888;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .step-info {
+            text-align: center;
+            min-width: 100px;
+        }
+        
+        .step-number {
+            font-size: 22px;
+            color: #64ffda;
+        }
+        
+        .step-text {
+            margin-top: 15px;
+            font-size: 17px;
+            color: #ccc;
+            text-align: center;
+            min-height: 30px;
+        }
+        
+        .animation-legend {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-top: 15px;
+            font-size: 13px;
+            flex-wrap: wrap;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 4px;
+            border-radius: 2px;
+        }
+        
+        .keyboard-hint {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 12px;
+            color: #666;
+        }
+        
+        /* ============================================ */
+        /* GEOGEBRA STYLES */
+        /* ============================================ */
+        .geogebra-container {
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        
+        #ggb-element {
+            width: 100%;
+            height: 550px;
+        }
+        
+        .interactive-hint {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(100,255,218,0.15);
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+        }
+        
+        .interactive-hint::before {
+            content: '👆';
+            font-size: 1.2rem;
+        }
+        
+        /* ============================================ */
+        /* INVERTIBILITY EXERCISE STYLES */
+        /* ============================================ */
+        .invertibility-exercise {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .graph-viewer {
+            background: #0f0f23;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .graph-viewer canvas {
+            display: block;
+            margin: 0 auto;
+            border-radius: 8px;
+        }
+        
+        .graph-slider-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+            padding: 0 10px;
+        }
+        
+        .slider-arrow {
+            background: rgba(100,255,218,0.2);
+            color: #64ffda;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .slider-arrow:hover {
+            background: rgba(100,255,218,0.4);
+            transform: scale(1.1);
+        }
+        
+        .slider-arrow:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .graph-slider {
+            flex: 1;
+            height: 8px;
+            -webkit-appearance: none;
+            background: rgba(100,255,218,0.3);
+            border-radius: 4px;
+            outline: none;
+        }
+        
+        .graph-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #64ffda;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        
+        .graph-info {
+            text-align: center;
+            margin: 15px 0;
+        }
+        
+        .graph-info h4 {
+            color: #64ffda;
+            font-size: 1.3rem;
+            margin-bottom: 5px;
+        }
+        
+        .graph-counter {
+            color: #888;
+            font-size: 0.9rem;
+        }
+        
+        .invertibility-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .inv-btn {
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .inv-btn.yes {
+            background: #4caf50;
+            color: white;
+        }
+        
+        .inv-btn.no {
+            background: #f44336;
+            color: white;
+        }
+        
+        .inv-btn.next {
+            background: #64ffda;
+            color: #1a1a2e;
+            display: none;
+        }
+        
+        .inv-btn.next.show {
+            display: inline-block;
+        }
+        
+        .inv-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+        
+        .inv-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .inv-feedback {
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            display: none;
+        }
+        
+        .inv-feedback.show {
+            display: block;
+        }
+        
+        .inv-feedback.correct {
+            background: rgba(76, 175, 80, 0.2);
+            color: #81c784;
+        }
+        
+        .inv-feedback.incorrect {
+            background: rgba(244, 67, 54, 0.2);
+            color: #e57373;
+        }
+        
+        .score-display {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 1.1rem;
+            color: #64ffda;
+        }
+        
+        /* ============================================ */
+        /* MATCHING EXERCISE STYLES - SVG CONNECTIONS */
+        /* ============================================ */
+        .matching-exercise {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+        }
+        
+        .matching-instruction {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #aaa;
+        }
+        
+        .matching-wrapper {
+            position: relative;
+        }
+        
+        .matching-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+        
+        .connection-line {
+            stroke: #64ffda;
+            stroke-width: 3;
+            fill: none;
+            stroke-linecap: round;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .connection-line.active {
+            opacity: 1;
+        }
+        
+        .connection-line.correct {
+            stroke: #4caf50;
+        }
+        
+        .matching-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+        
+        .matching-column {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .matching-column h4 {
+            text-align: center;
+            color: #64ffda;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .matching-item {
+            background: rgba(100,255,218,0.1);
+            padding: 15px 20px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+            font-size: 1.1rem;
+            position: relative;
+        }
+        
+        .matching-item:hover {
+            background: rgba(100,255,218,0.2);
+        }
+        
+        .matching-item.selected {
+            border-color: #64ffda;
+            background: rgba(100,255,218,0.25);
+        }
+        
+        .matching-item.matched {
+            background: rgba(76, 175, 80, 0.3);
+            border-color: #4caf50;
+            cursor: default;
+        }
+        
+        .matching-item.wrong {
+            background: rgba(244, 67, 54, 0.3);
+            border-color: #f44336;
+            animation: shake 0.3s;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        .matching-result {
+            text-align: center;
+            margin-top: 25px;
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .matching-result.show {
+            display: block;
+            background: rgba(76, 175, 80, 0.2);
+            color: #81c784;
+        }
+        
+        .reset-btn {
+            display: block;
+            margin: 20px auto 0;
+            background: rgba(100,255,218,0.2);
+            color: #64ffda;
+            border: 1px solid #64ffda;
+            padding: 10px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .reset-btn:hover {
+            background: rgba(100,255,218,0.3);
+        }
+        
+        /* ============================================ */
+        /* QUIZ STYLES */
+        /* ============================================ */
+        .quiz-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .quiz-question {
+            background: rgba(255,255,255,0.05);
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+        }
+        
+        .quiz-question h4 {
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+        
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .quiz-option {
+            padding: 1rem;
+            background: rgba(100,255,218,0.1);
+            border: 2px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .quiz-option:hover {
+            border-color: #64ffda;
+        }
+        
+        .quiz-option.correct {
+            background: rgba(76, 175, 80, 0.3);
+            border-color: #4caf50;
+        }
+        
+        .quiz-option.incorrect {
+            background: rgba(244, 67, 54, 0.3);
+            border-color: #f44336;
+        }
+        
+        .quiz-feedback {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .quiz-feedback.show {
+            display: block;
+        }
+        
+        .quiz-feedback.correct {
+            background: rgba(76, 175, 80, 0.2);
+            color: #81c784;
+        }
+        
+        .quiz-feedback.incorrect {
+            background: rgba(244, 67, 54, 0.2);
+            color: #e57373;
+        }
+        
+        /* Progress indicator */
+        .progress-bar {
+            height: 4px;
+            background: rgba(100,255,218,0.2);
+            border-radius: 2px;
+            margin-bottom: 2rem;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: #64ffda;
+            border-radius: 2px;
+            width: 10%;
+            transition: width 0.5s;
+        }
+        
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            opacity: 0.6;
+            font-size: 0.9rem;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8rem;
+            }
+            
+            section {
+                padding: 1.5rem;
+            }
+            
+            #ggb-element {
+                height: 400px;
+            }
+            
+            .animation-container canvas {
+                width: 100%;
+                height: auto;
+            }
+            
+            .matching-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+        
+        /* Math styling */
+        .katex {
+            font-size: 1.1em;
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        section {
+            animation: fadeIn 0.6s ease-out;
+        }
+    </style>
+</head>
+<body>
+<nav><ul>
+<li><a href="index.html">Rozcestník</a></li>
+<li><a href="teorie.html">Teorie</a></li>
+<li><a href="animace.html">Animace</a></li>
+<li><a href="prozkoumej.html">Prozkoumej</a></li>
+<li><a href="invertibilita.html" class="active">Invertibilita</a></li>
+<li><a href="parovani.html">Párování</a></li>
+<li><a href="kviz.html">Kvíz</a></li>
+</ul></nav>
+<header>
+  <h1>🔄 Inverzní funkce</h1>
+  <p>Interaktivní materiály • rozděleno do samostatných aktivit</p>
+</header>
+<main>
+<section id="exercise-inv">
+            <h2>Cvičení: Je funkce invertibilní?</h2>
+            
+            <p style="text-align: center; margin-bottom: 1rem;">
+                Prohlédni si graf funkce a rozhodni, zda má inverzní funkci.<br>
+                <small style="color: #888;">Vzpomeň si na test vodorovnou přímkou!</small>
+            </p>
+            
+            <div class="invertibility-exercise">
+                <div class="graph-viewer">
+                    <canvas id="invGraphCanvas" width="500" height="350"></canvas>
+                    
+                    <div class="graph-slider-container">
+                        <button class="slider-arrow" id="sliderPrev" onclick="changeGraph(-1)">◀</button>
+                        <input type="range" class="graph-slider" id="graphSlider" min="0" max="5" value="0">
+                        <button class="slider-arrow" id="sliderNext" onclick="changeGraph(1)">▶</button>
+                    </div>
+                </div>
+                
+                <div class="graph-info">
+                    <h4 id="currentFunctionName">f(x) = x²</h4>
+                    <div class="graph-counter">Funkce <span id="graphNum">1</span> z <span id="graphTotal">6</span></div>
+                </div>
+                
+                <div class="invertibility-buttons">
+                    <button class="inv-btn yes" id="invYesBtn" onclick="checkInvertibility(true)">✓ ANO, má inverzi</button>
+                    <button class="inv-btn no" id="invNoBtn" onclick="checkInvertibility(false)">✗ NE, nemá inverzi</button>
+                    <button class="inv-btn next" id="invNextBtn" onclick="goToNextGraph()">DALŠÍ FUNKCE →</button>
+                </div>
+                
+                <div class="inv-feedback" id="invFeedback"></div>
+                
+                <div class="score-display">
+                    Skóre: <span id="invScore">0</span> / <span id="invTotal">0</span>
+                </div>
+                
+                <button class="reset-btn" onclick="resetInvertibility()">↻ Resetovat cvičení</button>
+            </div>
+        </section>
+</main>
+<footer>
+  <p>Demo pro bakalářskou práci • Téma: Interaktivní materiály pro výuku inverzních funkcí na SŠ</p>
+</footer>
+<script>
+function updateProgress(){ /* stránka bez progress baru */ }
+// ============================================
+        // INVERTIBILITY EXERCISE
+        // ============================================
+        const invCanvas = document.getElementById('invGraphCanvas');
+        const invCtx = invCanvas.getContext('2d');
+        const invW = 500, invH = 350;
+        const invOriginX = invW / 2, invOriginY = invH / 2;
+        const invScale = 35;
+        
+        const graphFunctions = [
+            { name: "f(x) = x²", fn: x => x*x, invertible: false, reason: "Nesplňuje test vodorovnou přímkou - např. f(-2) = f(2) = 4" },
+            { name: "f(x) = 2x + 1", fn: x => 2*x + 1, invertible: true, reason: "Lineární funkce s nenulovou směrnicí je vždy prostá" },
+            { name: "f(x) = sin(x)", fn: x => Math.sin(x), invertible: false, reason: "Periodická funkce - opakuje hodnoty" },
+            { name: "f(x) = x³", fn: x => x*x*x, invertible: true, reason: "Kubická funkce je prostá - každý y má právě jeden vzor x" },
+            { name: "f(x) = |x|", fn: x => Math.abs(x), invertible: false, reason: "f(-2) = f(2) = 2, není prostá" },
+            { name: "f(x) = eˣ", fn: x => Math.exp(x), invertible: true, reason: "Exponenciální funkce je vždy rostoucí, tedy prostá" }
+        ];
+        
+        let currentGraphIndex = 0;
+        let invScore = 0;
+        let invAnswered = 0;
+        let answeredGraphs = new Map(); // index -> userAnswer (true/false)
+        
+        function toInvX(x) { return invOriginX + x * invScale; }
+        function toInvY(y) { return invOriginY - y * invScale; }
+        
+        function drawInvGraph() {
+            invCtx.clearRect(0, 0, invW, invH);
+            
+            // Grid
+            invCtx.strokeStyle = '#222';
+            invCtx.lineWidth = 1;
+            invCtx.beginPath();
+            for (let i = -7; i <= 7; i++) {
+                invCtx.moveTo(toInvX(i), 0);
+                invCtx.lineTo(toInvX(i), invH);
+                invCtx.moveTo(0, toInvY(i));
+                invCtx.lineTo(invW, toInvY(i));
+            }
+            invCtx.stroke();
+            
+            // Axes
+            invCtx.strokeStyle = '#444';
+            invCtx.lineWidth = 2;
+            invCtx.beginPath();
+            invCtx.moveTo(0, invOriginY);
+            invCtx.lineTo(invW, invOriginY);
+            invCtx.moveTo(invOriginX, 0);
+            invCtx.lineTo(invOriginX, invH);
+            invCtx.stroke();
+            
+            // Function
+            const fn = graphFunctions[currentGraphIndex].fn;
+            invCtx.strokeStyle = '#64ffda';
+            invCtx.lineWidth = 3;
+            invCtx.beginPath();
+            let first = true;
+            for (let px = 0; px < invW; px++) {
+                const x = (px - invOriginX) / invScale;
+                const y = fn(x);
+                if (y > -5 && y < 5) {
+                    if (first) {
+                        invCtx.moveTo(px, toInvY(y));
+                        first = false;
+                    } else {
+                        invCtx.lineTo(px, toInvY(y));
+                    }
+                } else {
+                    first = true;
+                }
+            }
+            invCtx.stroke();
+            
+            // Labels
+            invCtx.fillStyle = '#666';
+            invCtx.font = '11px Segoe UI';
+            for (let i = -4; i <= 4; i++) {
+                if (i !== 0) {
+                    invCtx.fillText(i.toString(), toInvX(i) - 3, invOriginY + 12);
+                    invCtx.fillText(i.toString(), invOriginX + 5, toInvY(i) + 3);
+                }
+            }
+        }
+        
+        function updateInvUI() {
+            document.getElementById('currentFunctionName').textContent = graphFunctions[currentGraphIndex].name;
+            document.getElementById('graphNum').textContent = currentGraphIndex + 1;
+            document.getElementById('graphTotal').textContent = graphFunctions.length;
+            document.getElementById('graphSlider').value = currentGraphIndex;
+            
+            const isAnswered = answeredGraphs.has(currentGraphIndex);
+            document.getElementById('invYesBtn').disabled = isAnswered;
+            document.getElementById('invNoBtn').disabled = isAnswered;
+            document.getElementById('invYesBtn').style.display = isAnswered ? 'none' : 'inline-block';
+            document.getElementById('invNoBtn').style.display = isAnswered ? 'none' : 'inline-block';
+            
+            // Show/hide next button
+            const nextBtn = document.getElementById('invNextBtn');
+            if (isAnswered && currentGraphIndex < graphFunctions.length - 1) {
+                nextBtn.classList.add('show');
+            } else {
+                nextBtn.classList.remove('show');
+            }
+            
+            // Update slider arrows
+            document.getElementById('sliderPrev').disabled = currentGraphIndex === 0;
+            document.getElementById('sliderNext').disabled = currentGraphIndex === graphFunctions.length - 1;
+            
+            if (!isAnswered) {
+                document.getElementById('invFeedback').classList.remove('show');
+            } else {
+                // Show feedback for answered questions - color based on correctness!
+                const feedback = document.getElementById('invFeedback');
+                const userAnswer = answeredGraphs.get(currentGraphIndex);
+                const wasCorrect = userAnswer === graphFunctions[currentGraphIndex].invertible;
+                feedback.className = 'inv-feedback show ' + (wasCorrect ? 'correct' : 'incorrect');
+                const prefix = wasCorrect ? '✓ Správně!' : '✗ Špatně.';
+                feedback.innerHTML = `${prefix} ${graphFunctions[currentGraphIndex].reason}`;
+            }
+        }
+        
+        function changeGraph(direction) {
+            const newIndex = currentGraphIndex + direction;
+            if (newIndex >= 0 && newIndex < graphFunctions.length) {
+                currentGraphIndex = newIndex;
+                drawInvGraph();
+                updateInvUI();
+            }
+        }
+        
+        function goToNextGraph() {
+            if (currentGraphIndex < graphFunctions.length - 1) {
+                changeGraph(1);
+            }
+        }
+        
+        function checkInvertibility(userAnswer) {
+            if (answeredGraphs.has(currentGraphIndex)) return;
+            
+            const correct = graphFunctions[currentGraphIndex].invertible === userAnswer;
+            const feedback = document.getElementById('invFeedback');
+            
+            answeredGraphs.set(currentGraphIndex, userAnswer); // Store user's answer
+            invAnswered++;
+            
+            if (correct) {
+                invScore++;
+                feedback.className = 'inv-feedback show correct';
+                feedback.innerHTML = `✓ Správně! ${graphFunctions[currentGraphIndex].reason}`;
+            } else {
+                feedback.className = 'inv-feedback show incorrect';
+                feedback.innerHTML = `✗ Špatně. ${graphFunctions[currentGraphIndex].reason}`;
+            }
+            
+            document.getElementById('invScore').textContent = invScore;
+            document.getElementById('invTotal').textContent = invAnswered;
+            
+            updateInvUI();
+            updateProgress();
+        }
+        
+        document.getElementById('graphSlider').addEventListener('input', function() {
+            currentGraphIndex = parseInt(this.value);
+            drawInvGraph();
+            updateInvUI();
+        });
+        
+        function resetInvertibility() {
+            currentGraphIndex = 0;
+            invScore = 0;
+            invAnswered = 0;
+            answeredGraphs.clear();
+            
+            // Reset UI
+            document.getElementById('invScore').textContent = '0';
+            document.getElementById('invTotal').textContent = '0';
+            document.getElementById('invFeedback').classList.remove('show', 'correct', 'incorrect');
+            document.getElementById('invFeedback').innerHTML = '';
+            document.getElementById('graphSlider').value = 0;
+            
+            drawInvGraph();
+            updateInvUI();
+            updateProgress();
+        }
+        
+        
+window.addEventListener('load', function(){ drawInvGraph(); updateInvUI(); });
+// KaTeX
+        document.addEventListener("DOMContentLoaded", function() {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true},
+                    {left: '$', right: '$', display: false},
+                ],
+                throwOnError: false
+            });
+        });
+
+</script>
+</body>
+</html>
